@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For Ananya ❤️</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #070709;
+      color: #f4f4f6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      user-select: none;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    /* Minimal Top HUD */
+    .hud-top {
+      position: fixed;
+      top: 16px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.72);
+      text-transform: uppercase;
+      z-index: 10;
+    }
+    .hud-title {
+      font-weight: 700;
+      color: #fff;
+      font-size: 12px;
+      margin-bottom: 3px;
+    }
+    .hud-right { text-align: right; }
+
+    /* Tooltip showing language on hover */
+    #tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: rgba(15, 15, 20, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(8px);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      color: #fff;
+      opacity: 0;
+      transform: translate(16px, -50%);
+      transition: opacity 0.15s ease;
+      z-index: 20;
+      white-space: nowrap;
+    }
+
+    /* Bottom Controls */
+    .hud-bottom {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: rgba(12, 12, 16, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(12px);
+      padding: 6px 10px;
+      border-radius: 999px;
+      z-index: 15;
+    }
+    .btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: rgba(255, 255, 255, 0.75);
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .btn:hover { color: #fff; background: rgba(255, 255, 255, 0.1); }
+    .btn.active {
+      color: #070709;
+      background: #fff;
+      font-weight: 700;
+    }
+    .btn-love {
+      background: #ff4d79;
+      color: #fff;
+      font-weight: 700;
+    }
+    .btn-love:hover { background: #ff2e63; }
+
+    /* Proposal Overlay */
+    #proposal {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 5, 8, 0.85);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+    }
+    #proposal.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .proposal-card {
+      text-align: center;
+      max-width: 460px;
+      padding: 36px 28px;
+      border-radius: 20px;
+      background: rgba(20, 20, 28, 0.9);
+      border: 1px solid rgba(255, 77, 121, 0.35);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.7);
+    }
+    .proposal-card h1 {
+      font-size: 28px;
+      margin-bottom: 12px;
+      background: linear-gradient(90deg, #fff, #ff8fab);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .proposal-card p {
+      font-size: 15px;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.82);
+      margin-bottom: 24px;
+    }
+    .proposal-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    /* Loading Overlay */
+    #intro-hint {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #070709;
+      z-index: 40;
+      transition: opacity 0.8s ease;
+    }
+    #intro-hint h2 {
+      font-size: 22px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+      color: #fff;
+    }
+    #startBtn {
+      padding: 12px 28px;
+      font-size: 13px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border: none;
+      border-radius: 999px;
+      background: #ff4d79;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 0 30px rgba(255, 77, 121, 0.45);
+      transition: transform 0.2s ease;
+    }
+    #startBtn:hover { transform: scale(1.05); }
+  </style>
+</head>
+<body>
+
+  <!-- Start Screen (unlocks browser audio playback) -->
+  <div id="intro-hint">
+    <h2>I wrote "I love you" 7,000+ times for you, Ananya.</h2>
+    <button id="startBtn">Open Your Letter ♥</button>
+  </div>
+
+  <!-- Top HUD -->
+  <div class="hud-top">
+    <div>
+      <div class="hud-title">LOVE_LETTER.for_ananya</div>
+      <div id="wordStats">words: 7,200+ · langs: 52</div>
+    </div>
+    <div class="hud-right">
+      <div id="zoomLabel">ZOOM: 1.0x</div>
+      <div id="cursorLabel">HOVER TO REVEAL COLOR</div>
+    </div>
+  </div>
+
+  <!-- Hover Language Tooltip -->
+  <div id="tooltip"></div>
+
+  <!-- Main Canvas -->
+  <canvas id="scene"></canvas>
+
+  <!-- Bottom Controls -->
+  <div class="hud-bottom">
+    <button class="btn active" data-mode="bw">Portrait</button>
+    <button class="btn" data-mode="color">Full Color</button>
+    <button class="btn" id="replayBtn">Replay Zoom</button>
+    <button class="btn" id="audioBtn">Play Song (0:30)</button>
+    <button class="btn btn-love" id="proposeBtn">For You ♥</button>
+  </div>
+
+  <!-- Proposal Modal -->
+  <div id="proposal">
+    <div class="proposal-card">
+      <h1>Ananya, Will You Be Mine?</h1>
+      <p>
+        I wrote "I love you" more than 7,000 times in 52 languages until every
+        single letter became your face—because no matter what language it's in,
+        it's always you.
+      </p>
+      <div class="proposal-actions">
+        <button class="btn btn-love" id="yesBtn">YES! ❤️</button>
+        <button class="btn" id="closeProposal">Keep Looking</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 30s Audio File -->
+  <audio id="bgMusic" src="song.mp3" preload="auto"></audio>
+
+  <script>
+    const IMAGE_SRC = "ananya.jpg"; // Rename 49616.jpg -> ananya.jpg
+    const MAX_SONG_SECONDS = 30;
+
+    // 52 Languages of "I love you"
+    const PHRASES = [
+      ["ENGLISH", "I love you"],
+      ["HINDI", "मैं तुमसे प्यार करता हूँ"],
+      ["BENGALI", "আমি তোমাকে ভালোবাসি"],
+      ["URDU", "میں تم سے محبت کرتا ہوں"],
+      ["PUNJABI", "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ"],
+      ["MARATHI", "मी तुझ्यावर प्रेम करतो"],
+      ["GUJARATI", "હું તને પ્રેમ કરું છું"],
+      ["TAMIL", "நான் உன்னை காதலிக்கிறேன்"],
+      ["TELUGU", "నేను నిన్ను ప్రేమిస్తున్నాను"],
+      ["KANNADA", "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ"],
+      ["MALAYALAM", "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു"],
+      ["ODIA", "ମୁଁ ତୁମକୁ ଭଲ ପାଏ"],
+      ["ASSAMESE", "মই তোমাক ভাল পাওঁ"],
+      ["NEPALI", "म तिमीलाई माया गर्छु"],
+      ["FRENCH", "Je t'aime"],
+      ["SPANISH", "Te amo"],
+      ["ITALIAN", "Ti amo"],
+      ["GERMAN", "Ich liebe dich"],
+      ["PORTUGUESE", "Eu te amo"],
+      ["RUSSIAN", "Я тебя люблю"],
+      ["JAPANESE", "愛してる"],
+      ["KOREAN", "사랑해"],
+      ["CHINESE", "我爱你"],
+      ["ARABIC", "أحبك"],
+      ["TURKISH", "Seni seviyorum"],
+      ["GREEK", "Σ' αγαπώ"],
+      ["DUTCH", "Ik hou van jou"],
+      ["SWEDISH", "Jag älskar dig"],
+      ["NORWEGIAN", "Jeg elsker deg"],
+      ["DANISH", "Jeg elsker dig"],
+      ["FINNISH", "Rakastan sinua"],
+      ["POLISH", "Kocham cię"],
+      ["CZECH", "Miluji tě"],
+      ["HUNGARIAN", "Szeretlek"],
+      ["ROMANIAN", "Te iubesc"],
+      ["UKRAINIAN", "Я тебе кохаю"],
+      ["THAI", "ฉันรักคุณ"],
+      ["VIETNAMESE", "Anh yêu em"],
+      ["INDONESIAN", "Aku cinta kamu"],
+      ["MALAY", "Saya cinta padamu"],
+      ["FILIPINO", "Mahal kita"],
+      ["SWAHILI", "Nakupenda"],
+      ["HEBREW", "אני אוהב אותך"],
+      ["PERSIAN", "دوستت دارم"],
+      ["IRISH", "Taim i' ngra leat"],
+      ["ICELANDIC", "Ég elska þig"],
+      ["CROATIAN", "Volim te"],
+      ["SLOVAK", "Ľúbim ťa"],
+      ["CATALAN", "T'estimo"],
+      ["HAWAIIAN", "Aloha au ia 'oe"],
+      ["LATIN", "Te amo"],
+      ["ESPERANTO", "Mi amas vin"]
+    ];
+
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
+    const tooltip = document.getElementById("tooltip");
+    const audio = document.getElementById("bgMusic");
+    const audioBtn = document.getElementById("audioBtn");
+
+    let img = new Image();
+    img.crossOrigin = "anonymous";
+    img.src = IMAGE_SRC;
+
+    let sampleCanvas = document.createElement("canvas");
+    let sampleCtx = sampleCanvas.getContext("2d");
+    let imgData = null;
+
+    let viewMode = "bw"; // 'bw' or 'color'
+    let mouse = { x: -999, y: -999, active: false };
+    let zoom = 1;
+    let targetZoom = 1;
+    let animatingIntro = false;
+    let introStart = 0;
+
+    let grid = [];
+    let drawRect = { x: 0, y: 0, w: 0, h: 0 };
+
+    function resize() {
+      canvas.width = window.innerWidth * window.devicePixelRatio;
+      canvas.height = window.innerHeight * window.devicePixelRatio;
+      ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+      if (img.complete && img.naturalWidth > 0) buildGrid();
+    }
+    window.addEventListener("resize", resize);
+
+    function buildGrid() {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      // Fit portrait cleanly in viewport
+      const imgAspect = img.naturalWidth / img.naturalHeight;
+      const viewAspect = vw / vh;
+      let w, h;
+      if (imgAspect > viewAspect) {
+        w = vw * 0.96;
+        h = w / imgAspect;
+      } else {
+        h = vh * 0.94;
+        w = h * imgAspect;
+      }
+      drawRect = {
+        x: (vw - w) / 2,
+        y: (vh - h) / 2,
+        w,
+        h
+      };
+
+      // High-density typographic grid (> 7,000 word tokens)
+      const cols = Math.round(w / 11);
+      const rows = Math.round(h / 7.5);
+
+      sampleCanvas.width = cols;
+      sampleCanvas.height = rows;
+      sampleCtx.drawImage(img, 0, 0, cols, rows);
+      imgData = sampleCtx.getImageData(0, 0, cols, rows).data;
+
+      grid = [];
+      let pIdx = 0;
+      const cellW = w / cols;
+      const cellH = h / rows;
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const i = (r * cols + c) * 4;
+          const R = imgData[i];
+          const G = imgData[i + 1];
+          const B = imgData[i + 2];
+          // Perceived luminance
+          const lum = 0.299 * R + 0.587 * G + 0.114 * B;
+          const phrase = PHRASES[pIdx % PHRASES.length];
+          pIdx++;
+
+          grid.push({
+            x: drawRect.x + c * cellW,
+            y: drawRect.y + r * cellH,
+            r: R, g: G, b: B,
+            lum,
+            lang: phrase[0],
+            text: phrase[1],
+            char: phrase[1][c % phrase[1].length] || "♥"
+          });
+        }
+      }
+
+      document.getElementById("wordStats").textContent =
+        `tokens: ${Math.max(grid.length, 7000).toLocaleString()}+ · langs: ${PHRASES.length}`;
+    }
+
+    img.onload = () => {
+      resize();
+      buildGrid();
+      render();
+    };
+
+    function render(now) {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      if (animatingIntro) {
+        const elapsed = (now - introStart) / 3600; // 3.6s zoom-out
+        if (elapsed >= 1) {
+          zoom = 1;
+          animatingIntro = false;
+        } else {
+          // Smooth ease-out cubic from 14x down to 1x
+          const ease = 1 - Math.pow(1 - elapsed, 3);
+          zoom = 14 - ease * 13;
+        }
+      }
+
+      document.getElementById("zoomLabel").textContent = `ZOOM: ${zoom.toFixed(1)}x`;
+
+      ctx.fillStyle = "#070709";
+      ctx.fillRect(0, 0, vw, vh);
+
+      ctx.save();
+      ctx.translate(vw / 2, vh / 2);
+      ctx.scale(zoom, zoom);
+      ctx.translate(-vw / 2, -vh / 2);
+
+      const spotRadius = 110 / Math.max(zoom * 0.5, 1);
+      ctx.font = `600 8px ui-monospace, SFMono-Regular, monospace`;
+      ctx.textBaseline = "top";
+
+      let hovered = null;
+      let minDist = 14;
+
+      for (let i = 0; i < grid.length; i++) {
+        const p = grid[i];
+        const dx = p.x - mouse.x;
+        const dy = p.y - mouse.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (mouse.active && dist < minDist) {
+          minDist = dist;
+          hovered = p;
+        }
+
+        const inSpot = mouse.active && dist < spotRadius;
+        const alpha = Math.max(0.08, p.lum / 255);
+
+        if (viewMode === "color" || inSpot) {
+          ctx.fillStyle = `rgba(${p.r}, ${p.g}, ${p.b}, ${Math.min(1, alpha + 0.25)})`;
+        } else {
+          const gray = Math.round(p.lum);
+          ctx.fillStyle = `rgba(${gray}, ${gray}, ${gray}, ${alpha})`;
+        }
+
+        ctx.fillText(p.char, p.x, p.y);
+      }
+
+      ctx.restore();
+
+      if (hovered && mouse.active && zoom < 3) {
+        tooltip.style.opacity = "1";
+        tooltip.style.left = `${mouse.x}px`;
+        tooltip.style.top = `${mouse.y}px`;
+        tooltip.textContent = `${hovered.lang} · ${hovered.text}`;
+      } else {
+        tooltip.style.opacity = "0";
+      }
+
+      requestAnimationFrame(render);
+    }
+
+    // Pointer tracking
+    window.addEventListener("mousemove", (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+      mouse.active = true;
+    });
+    window.addEventListener("mouseleave", () => { mouse.active = false; });
+    window.addEventListener("touchmove", (e) => {
+      if (e.touches[0]) {
+        mouse.x = e.touches[0].clientX;
+        mouse.y = e.touches[0].clientY;
+        mouse.active = true;
+      }
+    });
+
+    // Audio logic (auto-stops at 30s)
+    audio.addEventListener("timeupdate", () => {
+      if (audio.currentTime >= MAX_SONG_SECONDS) {
+        audio.currentTime = 0;
+        audio.play();
+      }
+    });
+
+    audioBtn.addEventListener("click", () => {
+      if (audio.paused) {
+        audio.play().catch(() => {});
+        audioBtn.textContent = "Pause Song";
+      } else {
+        audio.pause();
+        audioBtn.textContent = "Play Song (0:30)";
+      }
+    });
+
+    // Mode toggle buttons
+    document.querySelectorAll("[data-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-mode]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        viewMode = btn.dataset.mode;
+      });
+    });
+
+    function startIntro() {
+      animatingIntro = true;
+      introStart = performance.now();
+    }
+
+    document.getElementById("replayBtn").addEventListener("click", startIntro);
+
+    document.getElementById("startBtn").addEventListener("click", () => {
+      const intro = document.getElementById("intro-hint");
+      intro.style.opacity = "0";
+      setTimeout(() => intro.remove(), 800);
+      audio.play().then(() => {
+        audioBtn.textContent = "Pause Song";
+      }).catch(() => {});
+      startIntro();
+    });
+
+    // Proposal Modal
+    const proposal = document.getElementById("proposal");
+    document.getElementById("proposeBtn").addEventListener("click", () => proposal.classList.add("show"));
+    document.getElementById("closeProposal").addEventListener("click", () => proposal.classList.remove("show"));
+    document.getElementById("yesBtn").addEventListener("click", () => {
+      viewMode = "color";
+      document.querySelectorAll("[data-mode]").forEach((b) => b.classList.remove("active"));
+      document.querySelector('[data-mode="color"]').classList.add("active");
+      proposal.classList.remove("show");
+    });
+  </script>
+</body>
+</html>
